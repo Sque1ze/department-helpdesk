@@ -118,3 +118,24 @@ def test_delete_item_twice():
 
     assert first.status_code == 204
     assert second.status_code == 404
+
+
+def test_filter_and_sort_together():
+    storage.clear()
+
+    client.post("/items", json={"title": "Перша", "status": "done"})
+    client.post("/items", json={"title": "Друга", "status": "new"})
+    client.post("/items", json={"title": "Третя", "status": "done"})
+
+    response = client.get("/items?status=done&sort=-created_at")
+
+    assert response.status_code == 200
+    assert [item["title"] for item in response.json()] == ["Третя", "Перша"]
+
+
+def test_unknown_status_is_rejected():
+    storage.clear()
+
+    response = client.get("/items?status=invalid")
+
+    assert response.status_code == 422
