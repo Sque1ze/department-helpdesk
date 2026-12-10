@@ -79,3 +79,42 @@ def test_update_invalid_fields():
         assert response.status_code == 422
 
     assert client.get(f"/items/{item_id}").json() == created
+
+
+def test_delete_item():
+    storage.clear()
+
+    created = client.post(
+        "/items",
+        json={"title": "Помилкова заявка"},
+    ).json()
+
+    another = client.post(
+        "/items",
+        json={"title": "Інша заявка"},
+    ).json()
+
+    item_id = created["id"]
+    response = client.delete(f"/items/{item_id}")
+
+    assert response.status_code == 204
+    assert response.content == b""
+    assert client.get(f"/items/{item_id}").status_code == 404
+    assert client.get("/items").json() == [another]
+
+
+def test_delete_item_twice():
+    storage.clear()
+
+    created = client.post(
+        "/items",
+        json={"title": "Заявка для видалення"},
+    ).json()
+
+    item_id = created["id"]
+
+    first = client.delete(f"/items/{item_id}")
+    second = client.delete(f"/items/{item_id}")
+
+    assert first.status_code == 204
+    assert second.status_code == 404
