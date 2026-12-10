@@ -131,3 +131,11 @@ def test_filter_and_sort_together():
 
     assert response.status_code == 200
     assert [item["title"] for item in response.json()] == ["Третя", "Перша"]
+
+
+def test_unknown_status_is_rejected():
+    storage.clear()
+
+    response = client.get("/items?status=invalid")
+
+    assert response.status_code == 422
