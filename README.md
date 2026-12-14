@@ -129,7 +129,7 @@ curl http://127.0.0.1:8000/health
 
 ```bash
 make build IMAGE=department-helpdesk TAG=dev
-docker run --rm -p 8000:8000 department-helpdesk:dev
+docker run --rm -e APP_ENV=local -p 8000:8000 department-helpdesk:dev
 ```
 
 Конфігурація контейнера передається через змінні
@@ -141,3 +141,20 @@ docker run --rm -p 8000:8000 department-helpdesk:dev
 після відправлення версійного Git-тега.
 
 Історія змін описана у [CHANGELOG.md](CHANGELOG.md).
+
+
+## Відкат релізу
+
+Починаючи з v0.1.1, змінна APP_ENV є обов'язковою.
+
+Для запуску нової версії:
+
+```bash
+docker run --rm -e APP_ENV=local -p 8000:8000 ghcr.io/sque1ze/department-helpdesk:v0.1.1
+```
+
+У разі невдалого оновлення можна повернутися до
+стабільного образу v0.1.0.
+
+Процедура відкату та фактичні результати описані
+в [docs/rollback.md](docs/rollback.md).
