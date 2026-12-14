@@ -1,3 +1,5 @@
+[![CI](https://github.com/Sque1ze/department-helpdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/Sque1ze/department-helpdesk/actions/workflows/ci.yml)
+
 # Department Helpdesk
 
 ## Про продукт
