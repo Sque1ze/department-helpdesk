@@ -1,0 +1,50 @@
+"""Додаткові інтеграційні тести сервісу."""
+
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.storage import storage
+
+client = TestClient(app)
+
+
+def test_get_missing_item_returns_404():
+    storage.clear()
+
+    response = client.get("/items/999")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Запис не знайдено"
+
+
+def test_create_item_with_empty_title_returns_422():
+    storage.clear()
+
+    response = client.post("/items", json={"title": ""})
+
+    assert response.status_code == 422
+    assert client.get("/items").json() == []
+
+
+def test_create_item_with_long_title_returns_422():
+    storage.clear()
+
+    response = client.post("/items", json={"title": "a" * 201})
+
+    assert response.status_code == 422
+    assert client.get("/items").json() == []
+
+
+def test_create_item_with_default_fields():
+    storage.clear()
+
+    response = client.post("/items", json={"title": "Нова заявка"})
+
+    assert response.status_code == 201
+    data = response.json()
+
+    assert data["title"] == "Нова заявка"
+    assert data["description"] == ""
+    assert data["status"] == "new"
+    assert isinstance(data["id"], int)
+    assert data["created_at"]
