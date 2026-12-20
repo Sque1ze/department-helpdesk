@@ -11,11 +11,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     APP_PORT=8000 \
     APP_RELOAD=0
 
-COPY pyproject.toml ./
+COPY requirements.txt ./
 
-RUN python -c 'import tomllib; print("\n".join(tomllib.load(open("pyproject.toml", "rb"))["project"]["dependencies"]))' > /tmp/requirements.txt \
-    && pip install --no-cache-dir -r /tmp/requirements.txt \
-    && rm /tmp/requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
 RUN groupadd --system app \
     && useradd --system --gid app --no-create-home app
