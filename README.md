@@ -47,6 +47,8 @@ curl --fail http://127.0.0.1:8000/health
 | GET | /items | Перегляд списку заявок |
 | POST | /items | Створення нової заявки |
 | GET | /items/{id} | Перегляд окремої заявки |
+| GET | /reports/summary | Кількість заявок за статусами |
+| GET | /reports/export.csv | Завантаження CSV зі списком заявок |
 
 ## Тести
 
