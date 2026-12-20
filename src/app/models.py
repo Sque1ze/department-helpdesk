@@ -5,6 +5,8 @@ from enum import Enum
 
 from pydantic import BaseModel, Field, field_validator
 
+MAX_DESCRIPTION_LENGTH = 4_000
+
 
 class ItemStatus(str, Enum):
     new = "new"
@@ -14,7 +16,7 @@ class ItemStatus(str, Enum):
 
 class ItemCreate(BaseModel):
     title: str = Field(min_length=1, max_length=200)
-    description: str = ""
+    description: str = Field(default="", max_length=MAX_DESCRIPTION_LENGTH)
     status: ItemStatus = ItemStatus.new
 
 
@@ -25,7 +27,7 @@ class Item(ItemCreate):
 
 class ItemUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=200)
-    description: str | None = None
+    description: str | None = Field(default=None, max_length=MAX_DESCRIPTION_LENGTH)
     status: ItemStatus | None = None
 
     @field_validator("title", "description", "status")
