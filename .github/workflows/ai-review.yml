@@ -1,0 +1,32 @@
+name: AI-рев’ю
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Рев’ю дифу
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          AI_REVIEW_URL: ${{ vars.AI_REVIEW_USE_MODEL == 'true' && vars.AI_REVIEW_URL || '' }}
+          AI_REVIEW_MODEL: ${{ vars.AI_REVIEW_USE_MODEL == 'true' && vars.AI_REVIEW_MODEL || '' }}
+          AI_REVIEW_KEY: ${{ vars.AI_REVIEW_USE_MODEL == 'true' && secrets.AI_REVIEW_KEY || '' }}
+        run: |
+          if [ -f tools/ai_review.py ]; then
+            python3 tools/ai_review.py
+          else
+            echo 'Рев’ю стане доступне після встановлення в основній гілці.'
+          fi
