@@ -10,3 +10,4 @@ title: Department Helpdesk
 - [Процедура відкату](rollback.md)
 - [Модель загроз](security.md)
 - [Перевірки CI](ci.md)
+- [Спостережуваність і SLO](slo.md)
