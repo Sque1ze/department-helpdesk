@@ -40,11 +40,11 @@ Line:        14
 Commit:      d7b1a6ed7f3e5e2397ae444fb1e73036549e7cab
 ```
 
-Окремий прохід по перших 15 комітах Department Helpdesk станом на `9e26250` дав `no leaks found`. Стан GitHub secret scanning і push protection у налаштуваннях потребує підтвердження власника.
+Окремий прохід по перших 15 комітах Department Helpdesk станом на `9e26250` дав `no leaks found`. У налаштуваннях GitHub підтверджено, що Secret Protection і Push protection активні. Приватні повідомлення про вразливості увімкнено.
 
 ## Залежності
 
-Обидва маніфести вказують Jinja `3.1.6` з PR #31. Це версія з виправленням [CVE-2025-27516](https://github.com/pallets/jinja/security/advisories/GHSA-cpwx-vrp4-4pq7). Зведення використовує шаблон, визначений у коді, а дані заявок передає як значення. Ідентифікатор Dependabot alert для цього репозиторію не зафіксовано.
+Обидва маніфести вказують Jinja `3.1.6` з PR #31. Це версія з виправленням [CVE-2025-27516](https://github.com/pallets/jinja/security/advisories/GHSA-cpwx-vrp4-4pq7). Зведення використовує шаблон, визначений у коді, а дані заявок передає як значення. У налаштуваннях репозиторію увімкнено Dependency graph і Dependabot alerts. Навчальна версія з відомою вразливістю не потрапляла до цього репозиторію, тому для неї немає ідентифікатора сповіщення Department Helpdesk.
 
 ## Дані
 
