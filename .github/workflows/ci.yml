@@ -76,3 +76,17 @@ jobs:
 
       - name: Зібрати Docker-образ
         run: make build
+
+      - name: Перевірити запуск Docker-образу
+        run: |
+          container=$(docker run --rm -d -e APP_ENV=ci -p 127.0.0.1::8000 starter-service:dev)
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          address=$(docker port "$container" 8000/tcp)
+          for attempt in $(seq 1 20); do
+            if .venv/bin/python tools/healthcheck.py "http://$address"; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs "$container"
+          exit 1

@@ -1,17 +1,30 @@
 """HTTP-шар сервісу Department Helpdesk."""
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 
 from app import __version__
 from app.config import settings
 from app.models import Item, ItemCreate, ItemStatus, ItemUpdate
+from app.observability import log_event, metrics, observe_request
+from app.reports import router as reports_router
 from app.storage import storage
 from app.summary import router as summary_router
 
 app = FastAPI(title=settings.app_name, version=__version__, lifespan=settings.lifespan)
 app.include_router(summary_router)
+app.include_router(reports_router)
+app.middleware("http")(observe_request)
+app.get("/metrics")(metrics)
 
-print(f"Стартує {settings.app_name}, оточення {settings.app_env}")
+
+@app.exception_handler(Exception)
+async def unexpected_error(request: Request, _error: Exception) -> JSONResponse:
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Внутрішня помилка сервісу"},
+        headers={"X-Request-ID": request.state.request_id},
+    )
 
 
 @app.get("/health")
@@ -24,11 +37,16 @@ def health() -> dict[str, str]:
 def list_items(
     status: ItemStatus | None = None,
     sort: str = "created_at",
+    q: str = "",
 ) -> list[Item]:
     items = storage.list_all()
 
     if status is not None:
         items = [item for item in items if item.status == status]
+
+    if q:
+        query = q.casefold()
+        items = [item for item in items if query in item.title.casefold()]
 
     if sort not in ("created_at", "-created_at"):
         raise HTTPException(status_code=422, detail="Сортувати можна лише за created_at")
@@ -40,7 +58,7 @@ def list_items(
 @app.post("/items", response_model=Item, status_code=201)
 def create_item(payload: ItemCreate) -> Item:
     item = storage.add(payload)
-    print(f"Створено запис {item.id}")
+    log_event("item.created", item_id=item.id)
     return item
 
 
